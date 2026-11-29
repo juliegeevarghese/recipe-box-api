@@ -1,7 +1,9 @@
 import sqlite3
+
 from flask import g, current_app 
 
 DATABASE = "recipes.db"  # temporary, we’ll improve this later
+
 
 def get_db():
     if "db" not in g:
@@ -10,6 +12,13 @@ def get_db():
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db 
+
+
+def get_recipe_count():
+    db = get_db()
+    row = db.execute("SELECT COUNT(*) AS count FROM recipes").fetchone()
+    return row["count"]
+
 
 def init_db(app):
     db_path = app.config["DATABASE"]

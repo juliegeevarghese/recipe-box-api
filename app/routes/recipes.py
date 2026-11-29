@@ -1,8 +1,8 @@
 import sqlite3
 
 from flask import Blueprint, jsonify, request
-
-from app.services import validate_recipe_payload
+from app import token_required 
+from app.services import validate_recipe_payload, get_recipes_count_service 
 from app.db import get_db 
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -18,6 +18,12 @@ def recipe_to_dict(row):
         #"user_id": row["user_id"],
     }
 
+@recipes_bp.get("/whoami")
+def whoami():
+    user = getattr(request, "user", None)
+    if user is None:
+        return jsonify({"user": None}), 200
+    return jsonify({"user": user}), 200
 
 @recipes_bp.get("")
 def list_recipes():
@@ -53,12 +59,24 @@ def get_recipe(recipe_id):
         return jsonify({"error": "this recipe is private"}), 403
 
 
+@recipes_bp.get("/count")
+def get_recipes_count():
+    body, status_code = get_recipes_count_service()
+    return body, status_code 
+
+
 @recipes_bp.post("")
+@token_required 
 def create_recipe():
     data = request.get_json(silent=True)
     error = validate_recipe_payload(data)
     if error:
         return jsonify(error), 400
+
+    user = getattr(request, "user", None)
+    if user is None:
+        return jsonify({"error": "authentication required"}), 401
+
     db = get_db()
     try:
         cur = db.execute(
@@ -69,7 +87,7 @@ def create_recipe():
                 data["ingredients"],
                 data.get("instructions", ""),
                 1 if data.get("is_public", True) else 0,
-                request.user["id"],
+                user["id"],
             ),
         )
         db.commit()
