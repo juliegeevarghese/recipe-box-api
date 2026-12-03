@@ -10,15 +10,14 @@ from functools import wraps
 from datetime import datetime, timedelta
 
 import os
-import sqlite3
 import token
-
 import jwt
+
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, g, jsonify, request
 from app.routes.auth import auth_bp
 from app.routes.recipes import recipes_bp
-from app.db import init_db 
+from app.extensions import db 
 
 from config import DevelopmentConfig, TestingConfig, ProductionConfig
 from dotenv import load_dotenv
@@ -30,10 +29,6 @@ if not JWT_SECRET:
     raise RuntimeError("JWT_SECRET is not set")
 
 JWT_ALGORITHM = "HS256"
-
-DATABASE = os.environ.get("DATABASE_URL")
-if not DATABASE:
-    raise RuntimeError("DATABASE_URL is not set")
 
 
 def create_app(config_name=None):
@@ -48,17 +43,16 @@ def create_app(config_name=None):
     else:
         raise ValueError(f"Unknown config_name: {config_name}")
 
+    # initialize the database extension
+    db.init_app(app)
+
+    # create the database tables if they don't exist
+    with app.app_context():
+        db.create_all()
+
     # register the auth blueprint
     app.register_blueprint(auth_bp) 
     app.register_blueprint(recipes_bp, url_prefix="/recipes")
-
-    init_db(app)  # initialize the database (create tables if they don't exist)
-
-    @app.teardown_appcontext
-    def close_db(exception):
-        db = g.pop("db", None)
-        if db is not None:
-            db.close()
 
     @app.get("/debug-decode")
     def debug_decode():
@@ -149,3 +143,5 @@ def token_required(f):
         return f(*args, **kwargs)
 
     return decorated
+
+__all__ = ["create_app", "token_required", "JWT_SECRET", "JWT_ALGORITHM"] 

@@ -8,12 +8,15 @@ class Config:
 class DevelopmentConfig(Config):
     DEBUG = True
     DATABASE = "recipes.db"
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}" 
 
 class TestingConfig(Config):
     DEBUG = False
     TESTING = True
     DATABASE = "recipes-test.db"
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}"
 
 class ProductionConfig(Config):
     DEBUG = False
     DATABASE = "recipes.db"
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}"
