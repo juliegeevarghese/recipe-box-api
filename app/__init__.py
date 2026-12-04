@@ -17,7 +17,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, g, jsonify, request
 from app.routes.auth import auth_bp
 from app.routes.recipes import recipes_bp
-from app.extensions import db 
+from app.extensions import db, migrate
+from app.models import User, Recipe 
 
 from config import DevelopmentConfig, TestingConfig, ProductionConfig
 from dotenv import load_dotenv
@@ -45,10 +46,7 @@ def create_app(config_name=None):
 
     # initialize the database extension
     db.init_app(app)
-
-    # create the database tables if they don't exist
-    with app.app_context():
-        db.create_all()
+    migrate.init_app(app, db)
 
     # register the auth blueprint
     app.register_blueprint(auth_bp) 
