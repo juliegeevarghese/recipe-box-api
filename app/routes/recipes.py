@@ -7,7 +7,7 @@ from app.services import (
 ) 
 from sqlalchemy.exc import IntegrityError
 from app.models import Recipe 
-from app.extensions import db 
+from app.extensions import db, cache 
 #from app.auth import token_required
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -30,6 +30,7 @@ def whoami():
         return jsonify({"user": None}), 200
     return jsonify({"user": user}), 200
 
+@cache.cached(timeout=60) 
 @recipes_bp.get("")
 def list_recipes():
     user = getattr(request, "user", None)

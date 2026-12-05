@@ -3,3 +3,4 @@ python-dotenv
 Flask-SQLAlchemy
 PyJWT
 Flask-Migrate 
+Flask-Caching

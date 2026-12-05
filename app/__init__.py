@@ -14,7 +14,7 @@ import token
 import jwt
 
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask import Flask, g, jsonify, request
+from flask import Flask, app, g, jsonify, request
 from app.routes.auth import auth_bp
 from app.routes.recipes import recipes_bp
 from app.extensions import db, migrate
@@ -43,6 +43,10 @@ def create_app(config_name=None):
         app.config.from_object(ProductionConfig)
     else:
         raise ValueError(f"Unknown config_name: {config_name}")
+
+    from app.extensions import cache
+
+    cache.init_app(app)
 
     # initialize the database extension
     db.init_app(app)

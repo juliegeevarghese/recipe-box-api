@@ -4,6 +4,8 @@ class Config:
     JWT_ALGORITHM = "HS256"
     JWT_SECRET = secrets.token_hex(32)
     # shared settings go here
+    CACHE_TYPE = "SimpleCache"
+    CACHE_DEFAULT_TIMEOUT = 60  # seconds
 
 class DevelopmentConfig(Config):
     DEBUG = True
