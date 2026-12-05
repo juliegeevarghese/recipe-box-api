@@ -16,9 +16,20 @@ class Recipe(db.Model):
     ingredients = db.Column(db.String, nullable=False)
     instructions = db.Column(db.String, nullable=False, server_default="")
     is_public = db.Column(db.Integer, nullable=False, server_default="1")
+    summary = db.Column(db.String, nullable=True) # 
     owner_id = db.Column(
     db.Integer,
     db.ForeignKey("user.id"),
     nullable=False,
     )
     owner = db.relationship("User", back_populates="recipes") 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "ingredients": self.ingredients,
+            "instructions": self.instructions,
+            "is_public": self.is_public,
+            "summary": self.summary,
+            "owner_id": self.owner_id,
+        }
