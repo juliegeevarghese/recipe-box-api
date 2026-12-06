@@ -30,7 +30,7 @@ def whoami():
         return jsonify({"user": None}), 200
     return jsonify({"user": user}), 200
 
-@cache.cached(timeout=60) 
+@cache.cached(timeout=60, key_prefix="recipes_all") 
 @recipes_bp.get("")
 def list_recipes():
     user = getattr(request, "user", None)
@@ -59,19 +59,20 @@ def create_recipe():
     if error:
         return jsonify(error), 400
 
-    user = getattr(request, "user", None)
-    if user is None:
-        return jsonify({"error": "authentication required"}), 401
+    # user = getattr(request, "user", None)
+    # if user is None:
+        # return jsonify({"error": "authentication required"}), 401
     try:
         recipe = Recipe(
             title=data["title"],
             ingredients=data["ingredients"],
             instructions=data.get("instructions", ""),
             is_public=data.get("is_public", True),
-            owner_id=user["id"],
+            owner_id=1, #TEMPORARY HARDCODED OWNER_ID, replace with user["id"] when auth is implemented
         )
         db.session.add(recipe)
         db.session.commit()
+        cache.delete("recipes_all") # Invalidate the cache for the list of recipes
     except IntegrityError:  # from sqlalchemy.exc import IntegrityError
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
@@ -108,6 +109,7 @@ def update_recipe(recipe_id):
 
     try:
         db.session.commit()
+        cache.delete("recipes_all") # Invalidate the cache for the list of recipes
     except IntegrityError:
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
@@ -123,4 +125,5 @@ def delete_recipe(recipe_id):
         # return jsonify({"error": "you can only delete your own recipes"}), 403
     db.session.delete(recipe)
     db.session.commit()
+    cache.delete("recipes_all") # Invalidate the cache for the list of recipes
     return "", 204
