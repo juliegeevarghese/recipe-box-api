@@ -6,8 +6,9 @@ from app.services import (
     get_recipe_service,
 ) 
 from sqlalchemy.exc import IntegrityError
-from app.models import Recipe 
+from app.models import Recipe, Rating
 from app.extensions import db, cache 
+from app.extensions import limiter 
 #from app.auth import token_required
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -127,3 +128,29 @@ def delete_recipe(recipe_id):
     db.session.commit()
     cache.delete("recipes_all") # Invalidate the cache for the list of recipes
     return "", 204
+
+
+@recipes_bp.post("/<int:recipe_id>/ratings")
+@limiter.limit("3 per minute")  # Limit to 3 requests per minute
+def create_rating(recipe_id):
+    data = request.get_json(silent=True) or {}
+    score = data.get("score")
+
+    if score is None:
+        return jsonify({"error": "score is required"}), 400
+
+    recipe = Recipe.query.filter_by(id=recipe_id).first()
+    if recipe is None:
+        return jsonify({"error": "recipe not found"}), 404
+
+    rating = Rating(score=score, recipe_id=recipe.id)
+    db.session.add(rating)
+    db.session.commit()
+
+    return jsonify(
+        {
+            "id": rating.id,
+            "score": rating.score,
+            "recipe_id": rating.recipe_id,
+        }
+    ), 201

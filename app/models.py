@@ -23,6 +23,8 @@ class Recipe(db.Model):
     nullable=False,
     )
     owner = db.relationship("User", back_populates="recipes") 
+    ratings = db.relationship("Rating", backref="recipe", lazy="dynamic")
+    
     def to_dict(self):
         return {
             "id": self.id,
@@ -33,3 +35,14 @@ class Recipe(db.Model):
             "summary": self.summary,
             "owner_id": self.owner_id,
         }
+
+class Rating(db.Model):
+    __tablename__ = "ratings"
+
+    id = db.Column(db.Integer, primary_key=True)
+    score = db.Column(db.Integer, nullable=False)
+    recipe_id = db.Column(
+        db.Integer,
+        db.ForeignKey("recipes.id"),
+        nullable=False,
+    )
