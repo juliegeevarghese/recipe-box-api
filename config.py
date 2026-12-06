@@ -6,6 +6,7 @@ class Config:
     # shared settings go here
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 60  # seconds
+    RATELIMIT_STORAGE_URI = "memory://" 
 
 class DevelopmentConfig(Config):
     DEBUG = True

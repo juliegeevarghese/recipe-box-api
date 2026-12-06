@@ -1,12 +1,12 @@
 from flask import Blueprint, request 
-
 from app.services import auth_login, auth_register 
-
+from app.extensions import limiter 
 
 auth_bp = Blueprint("auth", __name__)
 
 
 @auth_bp.post("/register")
+@limiter.limit("3 per minute")  # Limit to 3 requests per minute
 def register():
     data = request.get_json()
 
@@ -21,6 +21,7 @@ def register():
     return body, status_code
 
 @auth_bp.post("/login")
+@limiter.limit("3 per minute")  # Limit to 3 requests per minute
 def login():
     data = request.get_json() or {}
 

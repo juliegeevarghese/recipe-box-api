@@ -4,3 +4,4 @@ Flask-SQLAlchemy
 PyJWT
 Flask-Migrate 
 Flask-Caching
+Flask-Limiter==4.1.1

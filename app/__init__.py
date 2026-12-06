@@ -48,6 +48,11 @@ def create_app(config_name=None):
 
     cache.init_app(app)
 
+
+    from .extensions import limiter
+
+    limiter.init_app(app)
+
     # initialize the database extension
     db.init_app(app)
     migrate.init_app(app, db)
