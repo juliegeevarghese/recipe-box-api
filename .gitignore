@@ -14,3 +14,6 @@ __pycache__/
 
 # Secrets - never commit these
 .env
+
+# Local helper services
+slow-service/

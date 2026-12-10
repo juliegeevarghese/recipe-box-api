@@ -5,3 +5,4 @@ PyJWT
 Flask-Migrate 
 Flask-Caching
 Flask-Limiter==4.1.1
+httpx
