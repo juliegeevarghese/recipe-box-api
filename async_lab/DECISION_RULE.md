@@ -19,8 +19,8 @@
   - I reject threads for CPU-bound pure-Python work because of the GIL: only one thread runs Python bytecode at a time, so threads do not give real speedup.
   - I know that some native libraries (like hashing or numeric libraries) can release the GIL, but my timing test used pure Python, so the GIL still blocked parallel speedup.
 
-## 4. Async (for later)
-- How I plan to use async in the future:
-  - I plan to revisit async for I/O-heavy workloads where I need to run many independent waits efficiently.
-- What I reject and why (for now):
-  - I reject async for now in this project because I have not measured it yet in this lab and this lesson is focused only on sync vs threads; async details come later.
+## 4. Async
+- When I choose it: 
+  - I use async when work is I/O bound (like HTTP calls), the calls are independent so they can overlap, and measured timings show a real win vs sequential. 
+- What I reject and why:
+  - I reject async when work is CPU‑bound or tightly dependent (can’t overlap), or when measurements show no real speedup versus a simple sync or threaded solution. Async does not make the slow service itself faster; it only overlaps waiting on independent I/O.
