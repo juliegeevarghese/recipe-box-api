@@ -11,6 +11,7 @@ from app.models import Recipe, Rating
 from app.extensions import db, cache 
 from app.extensions import limiter 
 #from app.auth import token_required
+from async_lab.async_http import fetch_recipes_concurrent_with_timeout
 
 recipes_bp = Blueprint("recipes", __name__)
 
@@ -169,3 +170,8 @@ async def get_nutrition_async():
         r2.json(),
         r3.json(),
     ])
+
+@recipes_bp.route("/async-lab/fetch-recipes-concurrent-with-timeout")
+async def fetch_recipes_concurrent_with_timeout_route():
+    result = await fetch_recipes_concurrent_with_timeout()
+    return jsonify(result)

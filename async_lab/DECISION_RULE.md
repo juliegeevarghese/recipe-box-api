@@ -24,3 +24,12 @@
   - I use async when work is I/O bound (like HTTP calls), the calls are independent so they can overlap, and measured timings show a real win vs sequential. 
 - What I reject and why:
   - I reject async when work is CPU‑bound or tightly dependent (can’t overlap), or when measurements show no real speedup versus a simple sync or threaded solution. Async does not make the slow service itself faster; it only overlaps waiting on independent I/O.
+
+## 5. Execution model choice for concurrent nutrition endpoint
+
+- Why async/concurrent is a good fit for this endpoint 
+  - This endpoint is I/O‑bound and waits on three independent HTTP calls, so async lets them run concurrently and keeps total time around 1 second instead of ~3 seconds. 
+- Why plain sequential sync is worse (use the 3.1s vs 1.06s evidence) 
+  - A sequential sync version would run those calls one after another and block the thread for about 3 seconds, which my timings show. 
+- Why I didn't choose threads 
+  - I didn’t choose threads because async already handles concurrent I/O efficiently in one thread without the extra complexity and overhead of managing multiple threads.
