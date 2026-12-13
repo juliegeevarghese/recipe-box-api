@@ -1,4 +1,5 @@
-from flask import Blueprint, jsonify, request
+import httpx, asyncio
+from flask import Blueprint, jsonify, request, current_app
 from app.services import (
     validate_recipe_payload, 
     get_recipes_count_service, 
@@ -154,3 +155,17 @@ def create_rating(recipe_id):
             "recipe_id": rating.recipe_id,
         }
     ), 201
+
+@recipes_bp.get("/nutrition-async")
+async def get_nutrition_async():
+    async with httpx.AsyncClient(base_url=current_app.config["SLOW_SERVICE_URL"]) as client:
+        t1 = client.get("/nutrition/tomato")
+        t2 = client.get("/nutrition/onion")
+        t3 = client.get("/nutrition/garlic")
+        r1, r2, r3 = await asyncio.gather(t1, t2, t3)
+
+    return jsonify([
+        r1.json(),
+        r2.json(),
+        r3.json(),
+    ])

@@ -7,6 +7,7 @@ class Config:
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 60  # seconds
     RATELIMIT_STORAGE_URI = "memory://" 
+    SLOW_SERVICE_URL = "http://localhost:5001"
 
 class DevelopmentConfig(Config):
     DEBUG = True
