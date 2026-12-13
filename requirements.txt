@@ -1,8 +1,8 @@
-flask
+flask[async]
 python-dotenv
-Flask-SQLAlchemy
-PyJWT
-Flask-Migrate 
-Flask-Caching
-Flask-Limiter==4.1.1
+flask-sqlalchemy
+pyjwt
+flask-migrate
+flask-caching
+flask-limiter==4.1.1
 httpx
