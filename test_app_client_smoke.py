@@ -1,10 +1,12 @@
 from app import create_app
-from app.db import init_db
+from app.extensions import db  # import your SQLAlchemy instance
 
+# create app with TestingConfig
 app = create_app("testing")
 
 with app.app_context():
-    init_db(app)  # creates tables in recipes-test.db (from TestingConfig)
+    # ensure all tables exist in recipes-test.db
+    db.create_all()
 
 client = app.test_client()
 
@@ -20,3 +22,6 @@ resp_login = client.post("/login", json={
     "password": "secret123",
 })
 print("login:", resp_login.status_code, resp_login.json)
+
+token = resp_login.json.get("token")
+print("JWT:", token)

@@ -15,6 +15,10 @@ from async_lab.async_http import fetch_recipes_concurrent_with_timeout
 
 recipes_bp = Blueprint("recipes", __name__)
 
+def require_internal_service():
+    token = request.headers.get("X-Internal-Service-Token")
+    if token != current_app.config["INTERNAL_SERVICE_TOKEN"]:
+        return {"error": "internal auth failed"}, 403
 
 def recipe_to_dict(row):
     return {
@@ -37,8 +41,15 @@ def whoami():
 @recipes_bp.get("")
 def list_recipes():
     user = getattr(request, "user", None)
+    if user is None:
+        return {"error": "user auth failed"}, 401
+    
+    internal_error = require_internal_service()
+    if internal_error:
+        return internal_error
+
     recipes = list_recipes_service(user)
-    return jsonify(recipes) 
+    return jsonify(recipes)  
 
 
 @recipes_bp.get("/<int:recipe_id>")
