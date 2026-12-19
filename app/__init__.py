@@ -70,7 +70,11 @@ def create_app(config_name=None):
         token_value = auth_header.split(" ", 1)[1]
 
         try:
-            payload = jwt.decode(token_value, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            payload = jwt.decode(
+                token_value,
+                JWT_SECRET,
+                algorithms=[JWT_ALGORITHM],
+            )
             return {"status": "ok", "payload": payload}, 200
         except Exception as e:
             return {
@@ -78,20 +82,23 @@ def create_app(config_name=None):
                 "type": type(e).__name__,
                 "message": str(e),
             }, 401
-
+    
     @app.before_request
     def load_current_user():
-        # Default: no user
         request.user = None
 
         auth_header = request.headers.get("Authorization")
         if not auth_header or not auth_header.startswith("Bearer "):
-            return  # no token, leave user as None
+            return
 
         token_value = auth_header.split(" ", 1)[1]
 
         try:
-            payload = jwt.decode(token_value, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            payload = jwt.decode(
+                token_value,
+                JWT_SECRET,
+                algorithms=[JWT_ALGORITHM],
+            )
             request.user = {
                 "id": int(payload["sub"]),
                 "username": payload.get("username"),
@@ -100,7 +107,6 @@ def create_app(config_name=None):
         except Exception:
             request.user = None
             return
-
     return app
 
 
@@ -122,33 +128,5 @@ def verify_password(stored_hash: str, candidate_password: str) -> bool:
     return check_password_hash(stored_hash, candidate_password)
 
 
-def token_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        auth_header = request.headers.get("Authorization")
-        if not auth_header or not auth_header.startswith("Bearer "):
-            return (
-                jsonify({"error": "Missing or invalid Authorization header"}),
-                401,
-            )
 
-        token_value = auth_header.split(" ", 1)[1]
-
-        try:
-            payload = jwt.decode(token_value, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        except jwt.ExpiredSignatureError:
-            return jsonify({"error": "token expired, please log in again"}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({"error": "Invalid token"}), 401
-
-        request.user = {
-            "id": payload.get("sub"),
-            "username": payload.get("username"),
-            "role": payload.get("role"),
-        }
-
-        return f(*args, **kwargs)
-
-    return decorated
-
-__all__ = ["create_app", "token_required", "JWT_SECRET", "JWT_ALGORITHM"] 
+__all__ = ["create_app", "JWT_SECRET", "JWT_ALGORITHM", "hash_password", "verify_password"]

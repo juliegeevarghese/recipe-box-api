@@ -1,4 +1,4 @@
-import secrets 
+import secrets, os 
 
 class Config:
     JWT_ALGORITHM = "HS256"
@@ -13,14 +13,20 @@ class DevelopmentConfig(Config):
     DEBUG = True
     DATABASE = "recipes.db"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}"
+    JWT_SECRET = os.environ.get("JWT_SECRET")
+    JWT_ALGORITHM = "HS256" 
 
 class TestingConfig(Config):
     DEBUG = False
     TESTING = True
     DATABASE = "recipes-test.db"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}"
+    JWT_SECRET = os.environ.get("JWT_SECRET")
+    JWT_ALGORITHM = "HS256"
 
 class ProductionConfig(Config):
     DEBUG = False
     DATABASE = "recipes.db"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE}"
+    JWT_SECRET = os.environ.get("JWT_SECRET")
+    JWT_ALGORITHM = "HS256"

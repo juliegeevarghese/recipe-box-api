@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 import jwt
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import current_app
-
 from app.models import Recipe, User
 from app.extensions import db
 from sqlalchemy.exc import IntegrityError 
@@ -33,12 +32,14 @@ def auth_login(username: str, password: str):
         "exp": datetime.utcnow() + timedelta(minutes=30),
     }
 
-    config = current_app.config
-    JWT_SECRET = config["JWT_SECRET"]
-    JWT_ALGORITHM = config.get("JWT_ALGORITHM", "HS256")
+    # IMPORTANT: use the same module-level constants from app.__init__
+    from app import JWT_SECRET, JWT_ALGORITHM  # local import to avoid circular import
+
+    if not isinstance(JWT_SECRET, str) or not JWT_SECRET:
+        return {"error": "JWT secret is not configured correctly"}, 500
 
     token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
-    return {"token": token}, 200
+    return {"token": token}, 200 
 
 
 def auth_register(username: str, email: str, password: str):

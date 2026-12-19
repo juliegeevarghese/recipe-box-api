@@ -2,6 +2,7 @@ from flask import Blueprint, request
 from app.services import auth_login, auth_register 
 from app.extensions import limiter 
 
+
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -30,3 +31,11 @@ def login():
 
     body, status_code = auth_login(username, password)
     return body, status_code
+
+@auth_bp.get("/me")
+def me():
+    user = getattr(request, "user", None)
+    if user is None:
+        return {"error": "user auth failed"}, 401
+
+    return user, 200
