@@ -22,8 +22,8 @@ async def gateway_login():
 async def gateway_me():
     user_auth = request.headers.get("Authorization", "")
 
-    users_url = "http://localhost:5000/me"        # main app user endpoint
-    recipes_url = "http://localhost:5000/recipes" # main app recipes endpoint
+    users_url = "http://localhost:5001/me"        # main app user endpoint
+    recipes_url = "http://localhost:5002/recipes" # main app recipes endpoint
 
     async with httpx.AsyncClient() as client:
         users_task = client.get(
@@ -70,4 +70,4 @@ async def gateway_me():
     return jsonify(result), 200
 
 if __name__ == "__main__":
-    app.run(port=5001)  # gateway service runs on port 5001
+    app.run(port=5000)  # gateway service runs on port 5000
